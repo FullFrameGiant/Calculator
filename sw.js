@@ -1,11 +1,12 @@
 /* sw.js — 離線快取（stale-while-revalidate：先用快取開，背景再抓新版） */
-const CACHE = 'calc-v2';
+const CACHE = 'calc-v3';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './engine.js',
   './sci.js',
+  './fx.js',
   './app.js',
   './cal.js',
   './manifest.webmanifest',

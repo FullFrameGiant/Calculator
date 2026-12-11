@@ -75,6 +75,54 @@
   let state = load();
   let shift = false;
 
+  /* ---------- 貨幣轉換：狀態 ---------- */
+  const FX = window.FX;
+  const CUR_KEY = 'calCur.v1';
+  const RATE_KEY = 'calc.rates.v1';
+  const curEls = {
+    toggle: $('.cur-toggle', panel),
+    rate: $('.cur-rate', panel),
+    rows: $$('.cur-row', panel),
+    sheet: $('.cur-sheet'),
+    list: $('.cur-list'),
+    info: $('.cur-info'),
+    refresh: $('.cur-refresh'),
+  };
+  let cur = loadCur();
+  let rates = loadRates();
+  let loading = false;
+  let sheetSide = 0;
+
+  function loadCur() {
+    const c = { on: false, codes: ['USD', 'TWD'], active: 0, calc: S.createState() };
+    try {
+      const o = JSON.parse(localStorage.getItem(CUR_KEY) || 'null');
+      if (o) {
+        c.on = !!o.on;
+        if (Array.isArray(o.codes) && o.codes.length === 2 && o.codes.every((x) => FX.BY[x]) && o.codes[0] !== o.codes[1]) c.codes = o.codes;
+        c.active = o.active === 1 ? 1 : 0;
+        if (o.calc) c.calc = S.deserialize(o.calc);
+      }
+    } catch (e) {}
+    return c;
+  }
+
+  function loadRates() {
+    try {
+      const o = JSON.parse(localStorage.getItem(RATE_KEY) || 'null');
+      if (o && o.v === 1 && o.rates) return o;
+    } catch (e) {}
+    return null;
+  }
+
+  function saveRates() {
+    try {
+      localStorage.setItem(RATE_KEY, JSON.stringify(rates));
+    } catch (e) {}
+  }
+
+  const target = () => (cur.on ? cur.calc : state);
+
   /* ---------- 存取 ---------- */
   function load() {
     try {
@@ -86,6 +134,10 @@
   function save() {
     try {
       localStorage.setItem(STORE_KEY, S.serialize(state));
+      localStorage.setItem(
+        CUR_KEY,
+        JSON.stringify({ on: cur.on, codes: cur.codes, active: cur.active, calc: S.serialize(cur.calc) })
+      );
     } catch (e) {}
   }
 
@@ -108,7 +160,7 @@
     return span;
   }
 
-  function render() {
+  function renderCalc() {
     // 算式列
     const ex = $('.txt', exprEl);
     ex.textContent = '';
@@ -140,6 +192,80 @@
       resultEl.classList.add('preview');
       rs.textContent = '0';
     }
+  }
+
+  /* ---------- 貨幣轉換：繪製 ---------- */
+  function curInput() {
+    const c = cur.calc;
+    if (c.done && c.result) return c.result.ok ? { v: c.result.value } : { v: null, err: c.result.err };
+    if (!c.tokens.length) return { v: 0, empty: true };
+    const r = S.evaluate(c.tokens, c);
+    return { v: r.ok ? r.value : null };
+  }
+
+  function curOutput(inp) {
+    if (inp.v === null || !rates) return null;
+    return FX.convert(inp.v, cur.codes[cur.active], cur.codes[1 - cur.active], rates.rates);
+  }
+
+  function fmtWhen(ms, src) {
+    if (!ms) return '';
+    const d = new Date(ms);
+    if (src === 'fawazahmed0') return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+  }
+
+  function renderCur() {
+    const src = cur.active;
+    const dst = 1 - src;
+    const inp = curInput();
+    const out = curOutput(inp);
+    curEls.rows.forEach((row, side) => {
+      row.classList.toggle('active', side === src);
+      $('.code', row).textContent = cur.codes[side];
+      const amt = $('.cur-amt', row);
+      const txt = $('.txt', amt);
+      txt.textContent = '';
+      amt.classList.remove('dim', 'err');
+      if (side === src) {
+        const c = cur.calc;
+        if (c.done && c.result) {
+          if (c.result.ok) txt.textContent = FX.formatAmount(c.result.value, cur.codes[src]);
+          else {
+            amt.classList.add('err');
+            txt.textContent = c.result.err;
+          }
+        } else if (c.tokens.length) {
+          txt.appendChild(el('span', null, FX.groupDigits(S.exprText(c.tokens))));
+          const missing = S.openCount(c.tokens);
+          if (missing > 0) txt.appendChild(el('span', 'ghost', ')'.repeat(missing)));
+        } else {
+          amt.classList.add('dim');
+          txt.textContent = '0';
+        }
+        if (!c.done) txt.appendChild(el('i', 'caret'));
+      } else if (out === null) {
+        amt.classList.add('dim');
+        txt.textContent = !rates && loading ? '…' : '—';
+      } else {
+        txt.textContent = FX.formatAmount(out, cur.codes[dst]);
+      }
+    });
+
+    let label;
+    if (!rates) label = loading ? '取得匯率中…' : '無法取得匯率 ↻';
+    else label = '匯率 ' + fmtWhen(rates.meta.fiatTime, rates.meta.fiatSrc) + (loading ? ' …' : ' ↻');
+    curEls.rate.textContent = label;
+  }
+
+  function render() {
+    panel.classList.toggle('cur-on', cur.on);
+    curEls.toggle.classList.toggle('on', cur.on);
+    curEls.rate.hidden = !cur.on;
+    if (cur.on) renderCur();
+    else renderCalc();
 
     angleChip.textContent = state.angle.toUpperCase();
     fmtChip.textContent = state.fmt.toUpperCase();
@@ -153,7 +279,7 @@
 
   function fit() {
     if (panel.hidden) return;
-    [exprEl, resultEl].forEach((line) => {
+    (cur.on ? $$('.cur-amt', panel) : [exprEl, resultEl]).forEach((line) => {
       line.style.fontSize = '';
       line.classList.remove('clip');
       const txt = line.firstElementChild;
@@ -177,9 +303,11 @@
   }
 
   function shake() {
-    resultEl.classList.remove('shake');
-    void resultEl.offsetWidth;
-    resultEl.classList.add('shake');
+    const t = cur.on ? $('.cur-row.active .cur-amt', panel) : resultEl;
+    if (!t) return;
+    t.classList.remove('shake');
+    void t.offsetWidth;
+    t.classList.add('shake');
   }
 
   /* ---------- 按鍵 ---------- */
@@ -192,7 +320,8 @@
     }
     if (shift && btn.dataset.k2) id = btn.dataset.k2;
     if (shift) shift = false;
-    const r = S.press(state, id);
+    if (cur.on) cur.calc.angle = state.angle;
+    const r = S.press(target(), id);
     render();
     if (r === 'error') shake();
     else if (r === 'full') toast('算式太長了');
@@ -221,7 +350,7 @@
   const display = $('.cal-display', panel);
 
   display.addEventListener('pointerdown', (e) => {
-    const line = e.target.closest('.cal-line');
+    const line = e.target.closest('[data-copy]');
     if (!line) return;
     hold = { line, t: performance.now(), x: e.clientX, y: e.clientY };
   });
@@ -234,9 +363,19 @@
     if (!hold) return;
     const h = hold;
     hold = null;
-    if (performance.now() - h.t < LONG_PRESS_MS) return;
+    const kind = h.line.dataset.copy;
+    if (performance.now() - h.t < LONG_PRESS_MS) {
+      // 點另一列 → 改成在那一列輸入
+      if (kind === 'cur0' || kind === 'cur1') switchActive(kind === 'cur0' ? 0 : 1);
+      return;
+    }
     let text = null;
-    if (h.line.dataset.copy === 'expr') {
+    if (kind === 'cur0' || kind === 'cur1') {
+      const side = kind === 'cur0' ? 0 : 1;
+      const inp = curInput();
+      const v = side === cur.active ? inp.v : curOutput(inp);
+      if (v !== null && v !== undefined) text = FX.plainAmount(v, cur.codes[side]);
+    } else if (kind === 'expr') {
       if (state.tokens.length) text = S.exprText(state.tokens);
     } else {
       const r = state.done ? state.result : state.tokens.length ? S.evaluate(state.tokens, state) : null;
@@ -274,13 +413,129 @@
     return ok;
   }
 
+  /* ---------- 貨幣轉換：操作 ---------- */
+  function switchActive(side) {
+    if (side === cur.active) return;
+    const out = curOutput(curInput());
+    const c = S.createState();
+    c.ans = cur.calc.ans;
+    c.angle = state.angle;
+    c.tokens = FX.tokensFromValue(out, cur.codes[side]);
+    cur.calc = c;
+    cur.active = side;
+    render();
+  }
+
+  async function refreshRates(force) {
+    if (loading) return;
+    loading = true;
+    render();
+    let next = null;
+    try {
+      next = await FX.fetchRates(rates, force);
+    } catch (e) {}
+    loading = false;
+    if (next && !next.failedAt && next !== rates) {
+      rates = next;
+      saveRates();
+      if (force) toast('匯率已更新');
+    } else if (next && next.failedAt) {
+      if (force) toast('更新失敗，沿用 ' + fmtWhen(rates.meta.fiatTime, rates.meta.fiatSrc) + ' 的匯率');
+    } else if (!next) {
+      toast('無法取得匯率，請檢查網路');
+    }
+    render();
+    if (!curEls.sheet.hidden) fillInfo();
+  }
+
+  curEls.toggle.addEventListener('click', () => {
+    cur.on = !cur.on;
+    shift = false;
+    render();
+    if (cur.on) refreshRates(false);
+  });
+
+  curEls.rate.addEventListener('click', () => refreshRates(true));
+
+  $$('.cur-code', panel).forEach((b) => b.addEventListener('click', () => openSheet(Number(b.dataset.side))));
+
+  function fillInfo() {
+    const box = curEls.info;
+    box.textContent = '';
+    if (!rates) {
+      box.textContent = '尚未取得匯率';
+      return;
+    }
+    const m = rates.meta;
+    const line = (label, src, when) => box.appendChild(el('div', null, `${label}：${src || '—'}${when ? ' · ' + when : ''}`));
+    line('法幣', m.fiatSrc, fmtWhen(m.fiatTime, m.fiatSrc));
+    line('黃金', 'fawazahmed0', m.fzDate ? m.fzDate.slice(5).replace('-', '/') : '');
+    line('BTC', m.btcSrc, fmtWhen(m.btcTime, m.btcSrc));
+    const a = el('a', null, 'Rates By Exchange Rate API');
+    a.href = 'https://www.exchangerate-api.com';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    box.appendChild(a);
+  }
+
+  function openSheet(side) {
+    sheetSide = side;
+    const list = curEls.list;
+    list.textContent = '';
+    const otherCode = cur.codes[1 - side];
+    FX.CURRENCIES.forEach((x) => {
+      const b = el('button', 'cur-item');
+      b.dataset.code = x.c;
+      if (x.c === cur.codes[side]) b.classList.add('sel');
+      else if (x.c === otherCode) b.classList.add('other');
+      b.appendChild(el('span', 'flag' + (x.c === 'BTC' ? ' btc' : ''), x.f));
+      const box = el('span', 'nm-box');
+      box.appendChild(el('span', 'nm', x.n));
+      box.appendChild(el('span', 'cd', x.c));
+      if (rates && x.c !== otherCode) {
+        const r = FX.unitRate(x.c, otherCode, rates.rates);
+        if (r !== null) box.appendChild(el('span', 'rt', '= ' + r.toLocaleString('en-US', { maximumSignificantDigits: 5 }) + ' ' + otherCode));
+      }
+      b.appendChild(box);
+      list.appendChild(b);
+    });
+    fillInfo();
+    curEls.sheet.hidden = false;
+  }
+
+  function closeSheet() {
+    curEls.sheet.hidden = true;
+  }
+
+  curEls.list.addEventListener('click', (e) => {
+    const b = e.target.closest('.cur-item');
+    if (!b) return;
+    const code = b.dataset.code;
+    const other = 1 - sheetSide;
+    if (cur.codes[other] === code) cur.codes[other] = cur.codes[sheetSide]; // 選到另一邊的幣別 → 對調
+    cur.codes[sheetSide] = code;
+    closeSheet();
+    render();
+  });
+  curEls.sheet.addEventListener('click', (e) => {
+    if (e.target === curEls.sheet || e.target.closest('.cur-close')) closeSheet();
+  });
+  curEls.refresh.addEventListener('click', () => refreshRates(true));
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && cur.on && !panel.hidden) refreshRates(false);
+  });
+  window.addEventListener('online', () => {
+    if (cur.on) refreshRates(false);
+  });
+
   /* ---------- 實體鍵盤（電腦上測試用） ---------- */
   const KEYMAP = {
     Enter: '=', '=': '=', Backspace: 'del', Escape: 'ac',
     '+': '+', '-': '-', '*': '*', '/': '/', '^': '^', '(': '(', ')': ')', '.': '.',
   };
   document.addEventListener('keydown', (e) => {
-    if (panel.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (panel.hidden || !curEls.sheet.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
     const id = /^[0-9]$/.test(e.key) ? e.key : KEYMAP[e.key];
     if (!id) return;
     e.preventDefault();
@@ -290,17 +545,21 @@
       setTimeout(() => btn.classList.remove('kbd'), 110);
       press(btn);
     } else {
-      S.press(state, id);
+      S.press(target(), id);
       render();
     }
   });
 
   document.addEventListener('tabchange', (e) => {
-    if (e.detail === 'cal') requestAnimationFrame(render);
+    if (e.detail === 'cal') {
+      requestAnimationFrame(render);
+      if (cur.on) refreshRates(false);
+    } else closeSheet();
   });
   window.addEventListener('resize', () => requestAnimationFrame(fit));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   render();
-  window.__cal = { get state() { return state; }, render };
+  if (cur.on && !panel.hidden) refreshRates(false);
+  window.__cal = { get state() { return state; }, get cur() { return cur; }, get rates() { return rates; }, render };
 })();
