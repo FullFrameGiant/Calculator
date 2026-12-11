@@ -1,5 +1,5 @@
 /* sw.js — 離線快取（stale-while-revalidate：先用快取開，背景再抓新版） */
-const CACHE = 'calc-v3';
+const CACHE = 'calc-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,8 @@ const ASSETS = [
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png',
 ];
 
 self.addEventListener('install', (e) => {

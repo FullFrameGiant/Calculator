@@ -49,6 +49,7 @@ body {
   user-select: none;
   -webkit-touch-callout: none;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   overscroll-behavior: none;
 }
 
@@ -883,6 +884,8 @@ button {
   font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cur-item .cd {
@@ -895,7 +898,8 @@ button {
 }
 
 .cur-item .rt {
-  font-size: 10px;
+  margin-top: 2px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #97a0b4;
   white-space: nowrap;
@@ -931,4 +935,17 @@ button {
   font-size: 13px;
   font-weight: 800;
   box-shadow: 0 2px 0 var(--ink);
+}
+
+/* 貨幣模式下停用的功能鍵 */
+.key.fk:disabled {
+  color: rgba(43, 58, 85, 0.25);
+  border-color: rgba(43, 58, 85, 0.28);
+  background: #f3f1f6;
+  box-shadow: 0 1px 0 rgba(43, 58, 85, 0.28);
+  transform: translateY(2px);
+}
+
+.cur-toggle {
+  min-width: 92px;
 }

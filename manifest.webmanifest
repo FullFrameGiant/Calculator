@@ -1,7 +1,7 @@
 {
   "name": "工程計算機",
   "short_name": "計算機",
-  "description": "Hex / Dec / Bin 工程用計算機",
+  "description": "工程計算機（Cal.）、貨幣轉換、Hex / Dec / Bin",
   "lang": "zh-TW",
   "start_url": "./",
   "scope": "./",
@@ -10,7 +10,29 @@
   "background_color": "#FFF8EE",
   "theme_color": "#FFF8EE",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

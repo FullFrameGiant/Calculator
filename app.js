@@ -225,7 +225,15 @@
   });
 
   display.addEventListener('pointercancel', clearHold);
-  display.addEventListener('contextmenu', (e) => e.preventDefault());
+  // Android 長按會先觸發 contextmenu（iPhone 不會）：擋掉選單，直接在這裡複製
+  display.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    if (hold && performance.now() - hold.t >= 300) {
+      const h = hold;
+      clearHold();
+      copyLine(h.g, h.base, h.line);
+    }
+  });
 
   function copyLine(i, base, line) {
     if (i >= state.groups.length) return;

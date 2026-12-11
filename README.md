@@ -1,6 +1,6 @@
 # 工程計算機（PWA）
 
-工程用計算機（Cal.）＋ Hex / Dec / Bin 計算機（Digits），可以「加入主畫面」當 iPhone app 用，離線也能開。
+工程用計算機（Cal.）＋ Hex / Dec / Bin 計算機（Digits），可以「加入主畫面」當 iPhone / Android app 用，離線也能開。
 
 網址：https://fullframegiant.github.io/Calculator/
 
@@ -24,7 +24,7 @@
 - Digits：0–9、A–F、+ − * /、Enter、Backspace、Esc、N = Next
 用 `file://` 開時離線快取不會啟用，這是正常的。
 
-## 裝到 iPhone
+## 裝到 iPhone / Android
 
 iPhone 要從 **HTTPS 網址** 開，才能裝成 app。最簡單是 GitHub Pages（免費）：
 
@@ -32,7 +32,10 @@ iPhone 要從 **HTTPS 網址** 開，才能裝成 app。最簡單是 GitHub Page
 2. 把這個資料夾裡的所有檔案（含 `icons` 資料夾）上傳到 repository 根目錄。
 3. Repository → **Settings → Pages** → Source 選 **Deploy from a branch**，Branch 選 `main`、資料夾 `/ (root)`，按 Save。
 4. 等 1–2 分鐘，網址會是 `https://<你的帳號>.github.io/calculator/`。
-5. iPhone 用 **Safari** 打開網址 → 下方「分享」按鈕 → **加入主畫面**。
+5. **iPhone**：用 **Safari** 打開網址 → 下方「分享」按鈕 → **加入主畫面**。
+6. **Android**：用 **Chrome** 打開網址 → 右上角 ⋮ →「**安裝應用程式**」或「**加到主畫面**」（名稱依 Chrome 版本不同；有時畫面下方會直接跳出安裝提示）。
+   - Android 圖示會被裁成圓形等形狀，另外準備了 `icon-maskable-*.png`，裁切後圖案仍完整。
+   - 貨幣列表打開時按 Android 返回鍵，只會關閉列表。
 
 也可以放在任何有 HTTPS 的主機上（例如自己用 Tailscale Funnel 開出來的網址），只要整個資料夾放在同一個路徑下即可。
 
@@ -74,13 +77,14 @@ iPhone 要從 **HTTPS 網址** 開，才能裝成 app。最簡單是 GitHub Page
 - **del**：刪最後一個按鍵；按完 = 之後按 del 會回到算式繼續改。
 - **長按算式 / 結果**：複製（結果會複製完整精度的一般數字，方便貼到 Excel）。
 
-### 貨幣轉換（Cal. 頁右上角 `currency`）
+### 貨幣轉換（Cal. 頁右上角 `currency OFF / ON`）
 
-- 按 **currency** → 進入貨幣轉換模式（按鈕變黃色），再按一次回到一般計算。兩邊的算式各自保留。
+- 按 **currency OFF** → 變成 **currency ON**（按鈕變黃色），進入貨幣轉換模式；再按一次回到一般計算。兩邊的算式各自保留。
+- currency ON 時，功能鍵（2nd ～ f p n μ m k M G 那排）都不能按，只有 **( ) Ans** 可以用；數字鍵和 + − × ÷ 照常。
 - 上下兩列各一種貨幣，預設 USD → TWD。**有底線的幣別是目前輸入的那一列**；點另一列的金額，就改成在那一列輸入。
 - 點幣別旁邊的 **⌃⌄** 打開貨幣列表（14 種：USD TWD JPY KRW EUR XAU BTC GBP CNY HKD AUD NZD CAD CHF），列表上會顯示每種對另一邊的匯率。選到另一邊已經用的幣別會直接對調。
-- 輸入列也可以打算式，例如 `100 + 50`、`3k`，換算列即時更新。
-- 顯示小數：JPY、KRW 0 位；XAU 最多 4 位；BTC 最多 8 位；其他 2 位。XAU 的單位是 1 金衡盎司。
+- 輸入列也可以打算式，例如 `100 + 50`、`(100 + 50) × 3`，換算列即時更新。
+- 顯示小數：JPY、KRW 0 位；XAU 最多 4 位；BTC 最多 8 位；其他 2 位。XAU 的單位是 1 金衡盎司（列表上黃金的匯率會標「/ 盎司」）。
 - **匯率來源**（不需要 API key）：
   - 法幣：ExchangeRate-API 開放端點（open.er-api.com），每天更新
   - 黃金 XAU：fawazahmed0/exchange-api，每天更新（也當法幣備援）

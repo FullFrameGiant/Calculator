@@ -92,6 +92,7 @@
   let rates = loadRates();
   let loading = false;
   let sheetSide = 0;
+  let sheetInHistory = false;
 
   function loadCur() {
     const c = { on: false, codes: ['USD', 'TWD'], active: 0, calc: S.createState() };
@@ -122,6 +123,8 @@
   }
 
   const target = () => (cur.on ? cur.calc : state);
+  const CUR_KEYS_OK = ['(', ')', 'ans'];
+  const fnKeys = $$('.cal-fn .key, .cal-si .key', panel);
 
   /* ---------- 存取 ---------- */
   function load() {
@@ -263,6 +266,10 @@
   function render() {
     panel.classList.toggle('cur-on', cur.on);
     curEls.toggle.classList.toggle('on', cur.on);
+    curEls.toggle.textContent = cur.on ? 'currency ON' : 'currency OFF';
+    // 貨幣模式：2nd ～ SI 字首列都不能按，只留 ( ) Ans
+    fnKeys.forEach((b) => (b.disabled = cur.on && !CUR_KEYS_OK.includes(b.dataset.k)));
+    if (cur.on) shift = false;
     curEls.rate.hidden = !cur.on;
     if (cur.on) renderCur();
     else renderCalc();
@@ -358,7 +365,15 @@
     if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 12) hold = null;
   });
   display.addEventListener('pointercancel', () => (hold = null));
-  display.addEventListener('contextmenu', (e) => e.preventDefault());
+  // Android 長按會先觸發 contextmenu（iPhone 不會）：擋掉選單，直接在這裡複製
+  display.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    if (hold && performance.now() - hold.t >= 300) {
+      const h = hold;
+      hold = null;
+      copyFrom(h);
+    }
+  });
   display.addEventListener('pointerup', () => {
     if (!hold) return;
     const h = hold;
@@ -369,6 +384,11 @@
       if (kind === 'cur0' || kind === 'cur1') switchActive(kind === 'cur0' ? 0 : 1);
       return;
     }
+    copyFrom(h);
+  });
+
+  function copyFrom(h) {
+    const kind = h.line.dataset.copy;
     let text = null;
     if (kind === 'cur0' || kind === 'cur1') {
       const side = kind === 'cur0' ? 0 : 1;
@@ -382,7 +402,7 @@
       if (r && r.ok) text = S.plainText(r.value);
     }
     if (text) copy(text, h.line);
-  });
+  }
 
   function copy(text, line) {
     const done = (ok) => {
@@ -490,22 +510,38 @@
       else if (x.c === otherCode) b.classList.add('other');
       b.appendChild(el('span', 'flag' + (x.c === 'BTC' ? ' btc' : ''), x.f));
       const box = el('span', 'nm-box');
-      box.appendChild(el('span', 'nm', x.n));
-      box.appendChild(el('span', 'cd', x.c));
+      box.appendChild(el('span', 'nm', x.n + '\u00a0\u00a0' + x.c));
       if (rates && x.c !== otherCode) {
         const r = FX.unitRate(x.c, otherCode, rates.rates);
-        if (r !== null) box.appendChild(el('span', 'rt', '= ' + r.toLocaleString('en-US', { maximumSignificantDigits: 5 }) + ' ' + otherCode));
+        if (r !== null) box.appendChild(el('span', 'rt', '= ' + r.toLocaleString('en-US', { maximumSignificantDigits: 5 }) + ' ' + otherCode + (x.u ? ' / ' + x.u : '')));
       }
       b.appendChild(box);
       list.appendChild(b);
     });
     fillInfo();
     curEls.sheet.hidden = false;
+    if (!sheetInHistory) {
+      try {
+        history.pushState({ curSheet: true }, '');
+        sheetInHistory = true;
+      } catch (e) {}
+    }
   }
 
-  function closeSheet() {
+  // fromBack = 使用者按了返回鍵（Android）
+  function closeSheet(fromBack) {
+    if (curEls.sheet.hidden) return;
     curEls.sheet.hidden = true;
+    if (sheetInHistory) {
+      sheetInHistory = false;
+      if (!fromBack) history.back();
+    }
   }
+
+  window.addEventListener('popstate', () => {
+    if (!curEls.sheet.hidden) closeSheet(true);
+    else sheetInHistory = false;
+  });
 
   curEls.list.addEventListener('click', (e) => {
     const b = e.target.closest('.cur-item');
@@ -540,6 +576,7 @@
     if (!id) return;
     e.preventDefault();
     const btn = $(`.key[data-k="${CSS.escape(id)}"]`, panel);
+    if (btn && btn.disabled) return;
     if (btn) {
       btn.classList.add('kbd');
       setTimeout(() => btn.classList.remove('kbd'), 110);
