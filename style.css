@@ -81,12 +81,15 @@ button {
 
 .tab {
   flex: 1;
+  min-width: 0;
+  padding: 0 2px;
+  white-space: nowrap;
   height: 42px;
   border: 2px solid var(--ink);
   border-radius: 16px 16px 9px 9px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 60%), var(--tab-off);
   color: #5d6884;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   box-shadow: 0 3px 0 var(--ink);
   transition: transform 0.07s ease, box-shadow 0.07s ease;
@@ -95,7 +98,7 @@ button {
 .tab.is-on {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 60%), var(--hex);
   color: var(--ink);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 800;
 }
 
@@ -409,3 +412,204 @@ button {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+/* =====================================================
+   Cal. 分頁（工程計算機）
+   ===================================================== */
+.panel-cal {
+  --lav: #ebe4fb;
+  --lav-2nd: #cdbdf3;
+  --lav-on: #8f6fe0;
+  --si: #fff1c7;
+  grid-template-rows:
+    minmax(0, 1.8fr)
+    repeat(3, minmax(0, 0.74fr))
+    minmax(0, 0.68fr)
+    repeat(4, minmax(0, 1fr));
+}
+
+.cal-display {
+  grid-column: 1 / -1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 32px 14px 6px 12px;
+  border: 2px solid var(--ink);
+  border-radius: var(--r);
+  background: #fff;
+  box-shadow: 0 3px 0 var(--ink), inset 0 0 0 3px var(--dec);
+  overflow: hidden;
+}
+
+.cal-chips {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-chips .width-chip {
+  position: static;
+  min-width: 46px;
+}
+
+.cal-shift-badge {
+  display: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--lav-on);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.panel-cal.shift .cal-shift-badge {
+  display: inline-block;
+}
+
+.cal-line {
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0 3px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.12s;
+}
+
+.cal-line .txt {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.cal-expr {
+  font-size: clamp(16px, 2.6vh, 22px);
+  font-weight: 600;
+  color: #5d6884;
+  min-height: 1.3em;
+}
+
+.cal-expr .ghost {
+  opacity: 0.3;
+}
+
+.cal-expr .eq {
+  white-space: pre;
+}
+
+.cal-expr .caret {
+  align-self: center;
+}
+
+.cal-result {
+  font-size: clamp(28px, 4.8vh, 40px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  min-height: 1.15em;
+}
+
+.cal-result.preview {
+  color: var(--ink-soft);
+}
+
+.cal-result.err .txt {
+  color: var(--err);
+  font-weight: 800;
+}
+
+.cal-result .si {
+  margin-left: 0.08em;
+  color: #7a5bd6;
+}
+
+.cal-result .x10 {
+  margin-left: 0.06em;
+  font-size: 0.8em;
+}
+
+.cal-result sup {
+  font-size: 0.55em;
+  align-self: flex-start;
+  margin-left: 1px;
+}
+
+.cal-line.copied {
+  background: rgba(217, 239, 207, 0.95);
+}
+
+.cal-line.clip {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22px);
+  mask-image: linear-gradient(to right, transparent 0, #000 22px);
+}
+
+.cal-result.shake {
+  animation: shake 0.32s ease;
+}
+
+/* ---------- 功能鍵 ---------- */
+.cal-fn {
+  display: contents;
+}
+
+.cal-fn .key {
+  grid-column: span 5;
+}
+
+.key.fk {
+  margin-bottom: 3px;
+  border-radius: 12px;
+  font-size: clamp(14px, 2.25vh, 18px);
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--ink), inset 0 -3px 0 rgba(43, 58, 85, 0.06);
+}
+
+.key.fk:active,
+.key.fk.kbd {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.k-lav { --kc: var(--lav); }
+.k-paren { --kc: #ffffff; font-size: clamp(16px, 2.6vh, 21px) !important; }
+.k-ans { --kc: var(--k-green); }
+.k-2nd { --kc: var(--lav-2nd); }
+
+.panel-cal.shift .k-2nd {
+  --kc: var(--lav-on);
+  color: #fff;
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.panel-cal.shift .has-2nd {
+  color: #6a46d1;
+  --kc: #f6f1ff;
+}
+
+.cal-si {
+  grid-column: 1 / -1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.k-si {
+  --kc: var(--si);
+  font-style: italic;
+}
+
+.k-dot { font-size: clamp(26px, 4.2vh, 34px); font-weight: 800; }
+.k-exp { font-size: clamp(15px, 2.4vh, 19px); font-weight: 700; }
+.k-exp sup { font-size: 0.7em; }

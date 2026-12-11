@@ -18,10 +18,51 @@
 <body>
   <div class="app">
     <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="cal">Cal.</button>
       <button class="tab is-on" role="tab" data-tab="digits">Digits</button>
       <button class="tab" role="tab" data-tab="rc">R,C</button>
       <button class="tab" role="tab" data-tab="enc">Encoding</button>
     </nav>
+
+    <main class="panel panel-cal" data-panel="cal" hidden>
+      <section class="cal-display">
+        <div class="cal-chips">
+          <button class="width-chip cal-chip" data-chip="angle" aria-label="切換角度單位">DEG</button>
+          <button class="width-chip cal-chip" data-chip="fmt" aria-label="切換顯示格式">ENG</button>
+          <span class="cal-shift-badge">2nd</span>
+        </div>
+        <div class="cal-line cal-expr" data-copy="expr"><span class="txt"></span></div>
+        <div class="cal-line cal-result" data-copy="result"><span class="txt"></span></div>
+      </section>
+
+      <section class="cal-fn"></section>
+      <section class="cal-si"></section>
+
+      <section class="keys cal-keys">
+        <button class="key k-gray" data-k="7">7</button>
+        <button class="key k-white" data-k="8">8</button>
+        <button class="key k-gray" data-k="9">9</button>
+        <button class="key k-peach k-fn" data-k="del">del</button>
+        <button class="key k-yellow k-fn" data-k="ac">AC</button>
+
+        <button class="key k-white" data-k="4">4</button>
+        <button class="key k-gray" data-k="5">5</button>
+        <button class="key k-white" data-k="6">6</button>
+        <button class="key k-blue k-op" data-k="+">+</button>
+        <button class="key k-green k-op" data-k="*">×</button>
+
+        <button class="key k-gray" data-k="1">1</button>
+        <button class="key k-white" data-k="2">2</button>
+        <button class="key k-gray" data-k="3">3</button>
+        <button class="key k-green k-op" data-k="-">−</button>
+        <button class="key k-blue k-op" data-k="/">÷</button>
+
+        <button class="key k-white" data-k="0">0</button>
+        <button class="key k-white k-dot" data-k=".">.</button>
+        <button class="key k-peach k-eq wide" data-k="=">=</button>
+        <button class="key k-white k-exp" data-k="E">×10<sup>x</sup></button>
+      </section>
+    </main>
 
     <main class="panel panel-digits" data-panel="digits">
       <section class="display">
@@ -97,6 +138,8 @@
   </div>
 
   <script src="engine.js"></script>
+  <script src="sci.js"></script>
   <script src="app.js"></script>
+  <script src="cal.js"></script>
 </body>
 </html>

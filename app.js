@@ -261,13 +261,26 @@
   }
 
   /* ---------- Tabs ---------- */
-  $$('.tab').forEach((tab) =>
-    tab.addEventListener('click', () => {
-      $$('.tab').forEach((t) => t.classList.toggle('is-on', t === tab));
-      $$('.panel').forEach((p) => (p.hidden = p.dataset.panel !== tab.dataset.tab));
-      if (tab.dataset.tab === 'digits') requestAnimationFrame(fitLines);
-    })
-  );
+  const TAB_KEY = 'calc.tab';
+
+  function showTab(name) {
+    if (!$(`.tab[data-tab="${name}"]`)) name = 'cal';
+    $$('.tab').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === name));
+    $$('.panel').forEach((p) => (p.hidden = p.dataset.panel !== name));
+    try {
+      localStorage.setItem(TAB_KEY, name);
+    } catch (e) {}
+    if (name === 'digits') requestAnimationFrame(fitLines);
+    document.dispatchEvent(new CustomEvent('tabchange', { detail: name }));
+  }
+
+  $$('.tab').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
+
+  let startTab = 'cal';
+  try {
+    startTab = localStorage.getItem(TAB_KEY) || 'cal';
+  } catch (e) {}
+  showTab(startTab);
 
   /* ---------- 實體鍵盤（電腦上測試用） ---------- */
   document.addEventListener('keydown', (e) => {
