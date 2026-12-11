@@ -727,17 +727,27 @@ button {
 }
 
 .cur-code {
-  flex: 0 0 auto;
+  /* 固定寬度：代碼靠左、⌃⌄ 固定在最右，上下兩列一定對齊 */
+  flex: 0 0 64px;
+  width: 64px;
   display: flex;
   align-items: center;
   gap: 3px;
-  min-width: 58px;
   padding: 4px 2px 4px 6px;
   border: 0;
   border-radius: 8px;
   background: none;
   font-size: 14px;
   font-weight: 800;
+}
+
+.cur-code .code {
+  flex: 1 1 auto;
+  text-align: left;
+}
+
+.cur-code svg {
+  flex: 0 0 auto;
 }
 
 .cur-code:active {
@@ -763,7 +773,7 @@ button {
 
 .cur-sep {
   height: 2px;
-  margin: 1px 62px 1px 8px;
+  margin: 1px 68px 1px 8px;
   border-radius: 2px;
   background: var(--ink);
   opacity: 0.8;
