@@ -328,7 +328,9 @@
     if (shift && btn.dataset.k2) id = btn.dataset.k2;
     if (shift) shift = false;
     if (cur.on) cur.calc.angle = state.angle;
+    const prevAns = state.ans;
     const r = S.press(target(), id);
+    if (id === '=' && r === 'ok' && !cur.on && state.result && state.result.ok) addHist(state.tokens, prevAns, state.result.value);
     render();
     if (r === 'error') shake();
     else if (r === 'full') toast('算式太長了');
@@ -336,8 +338,227 @@
 
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('button.key');
-    if (b) press(b);
+    if (!b) return;
+    if (b === ansKey && ansLong) {
+      ansLong = false; // 長按已經打開紀錄，這次放開不算按 Ans
+      return;
+    }
+    press(b);
   });
+
+  /* ---------- 計算紀錄：長按 Ans ---------- */
+  const HIST_KEY = 'calSci.hist.v1';
+  const HIST_MAX = 20;
+  const histEls = {
+    sheet: $('.hist-sheet'),
+    list: $('.hist-list'),
+    count: $('.hist-count'),
+    clear: $('.hist-clear'),
+  };
+  const ansKey = $('.cal-fn .key[data-k="ans"]', panel);
+  let hist = loadHist();
+  let ansHold = null;
+  let ansLong = false;
+  let histInHistory = false;
+  let clearArmed = 0;
+
+  function loadHist() {
+    try {
+      const a = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+      if (Array.isArray(a))
+        return a
+          .filter((h) => h && Array.isArray(h.t) && h.t.every((id) => S.T[id]) && typeof h.v === 'number' && isFinite(h.v))
+          .slice(0, HIST_MAX);
+    } catch (e) {}
+    return [];
+  }
+  function saveHist() {
+    try {
+      localStorage.setItem(HIST_KEY, JSON.stringify(hist));
+    } catch (e) {}
+  }
+  // 算式裡的 Ans 換成當時的數值
+  function ansText(a) {
+    const t = S.formatText(a, state.fmt);
+    return a < 0 || t.includes('×') ? '(' + t + ')' : t;
+  }
+  function histExpr(h) {
+    return S.exprText(h.t, ansText(h.a));
+  }
+  function addHist(tokens, prevAns, value) {
+    // 只打一個數字就按 =，不算一筆計算
+    if (tokens.every((id) => ['digit', 'exp', 'neg'].includes(S.T[id].t))) return;
+    const rec = { t: tokens.slice(), a: tokens.includes('ans') ? prevAns : 0, v: value, at: Date.now() };
+    const top = hist[0];
+    if (top && top.v === rec.v && histExpr(top) === histExpr(rec)) top.at = rec.at;
+    else hist.unshift(rec);
+    if (hist.length > HIST_MAX) hist.length = HIST_MAX;
+    saveHist();
+  }
+
+  function fmtTime(ms) {
+    const d = new Date(ms);
+    const now = new Date();
+    const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    if (d.toDateString() === now.toDateString()) return hm;
+    return `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
+  }
+
+  function renderHist() {
+    const list = histEls.list;
+    list.textContent = '';
+    histEls.count.textContent = hist.length ? `${hist.length} / ${HIST_MAX}` : '';
+    if (!hist.length) {
+      list.appendChild(el('div', 'hist-empty', '還沒有紀錄。\n按 = 算出來的結果會存在這裡，最多 20 筆。'));
+    }
+    hist.forEach((h, i) => {
+      const b = el('button', 'hist-item');
+      b.dataset.i = i;
+      b.appendChild(el('span', 'hx', histExpr(h)));
+      b.appendChild(el('span', 'tm', fmtTime(h.at)));
+      const v = el('span', 'hv');
+      v.appendChild(el('span', 'eq', '='));
+      v.appendChild(numberNode(h.v));
+      b.appendChild(v);
+      list.appendChild(b);
+    });
+    histEls.clear.hidden = !hist.length;
+    histEls.clear.textContent = '清除紀錄';
+    histEls.clear.classList.remove('armed');
+    clearArmed = 0;
+  }
+
+  function openHist() {
+    shift = false;
+    render();
+    renderHist();
+    histEls.sheet.hidden = false;
+    histEls.list.scrollTop = 0;
+    if (!histInHistory) {
+      try {
+        history.pushState({ calHist: true }, '');
+        histInHistory = true;
+      } catch (e) {}
+    }
+  }
+  function closeHist(fromBack) {
+    if (histEls.sheet.hidden) return;
+    histEls.sheet.hidden = true;
+    if (histInHistory) {
+      histInHistory = false;
+      if (!fromBack) history.back();
+    }
+  }
+  window.addEventListener('popstate', () => {
+    if (histInHistory && !(history.state && history.state.calHist)) {
+      histInHistory = false;
+      closeHist(true);
+    }
+  });
+
+  // 數值 → 一串按鍵（4700 → 4 . 7 k；負數加括號）
+  const SI_ID = { '-15': 'si_f', '-12': 'si_p', '-9': 'si_n', '-6': 'si_u', '-3': 'si_m', 3: 'si_k', 6: 'si_M', 9: 'si_G' };
+  function valueKeys(v) {
+    const ax = Math.abs(v);
+    let keys = [];
+    if (ax === 0) keys = ['0'];
+    else {
+      const e3 = Math.floor(Math.floor(Math.log10(ax) + 1e-12) / 3) * 3;
+      const mant = Number((ax / Math.pow(10, e3)).toPrecision(12));
+      if (e3 === 0 || (SI_ID[e3] && mant < 1000)) {
+        keys = String(mant).split('');
+        if (e3) keys.push(SI_ID[e3]);
+      } else {
+        keys = S.plainText(ax).replace('e+', 'e').split('').map((c) => (c === 'e' ? 'E' : c));
+      }
+    }
+    return v < 0 ? ['(', '-'].concat(keys, [')']) : keys;
+  }
+
+  function insertValue(v) {
+    const t = target();
+    const toks = t.tokens;
+    const last = toks[toks.length - 1];
+    const lt = last === undefined ? null : S.T[last].t;
+    if (!t.done && (last === 'E' || ((last === '-' || last === '+' || last === 'neg') && toks[toks.length - 2] === 'E'))) {
+      toast('先把指數打完');
+      return false;
+    }
+    // 接在數字或 ) 後面 → 自動補 ×
+    const keys = (!t.done && ['digit', 'post', 'const', 'close'].includes(lt) ? ['*'] : []).concat(valueKeys(v));
+    if (toks.length + keys.length > 120 && !t.done) {
+      toast('算式太長了');
+      return false;
+    }
+    if (cur.on) t.angle = state.angle;
+    for (const k of keys) {
+      if (S.press(t, k) === 'full') {
+        toast('算式太長了');
+        break;
+      }
+    }
+    return true;
+  }
+
+  histEls.list.addEventListener('click', (e) => {
+    const b = e.target.closest('.hist-item');
+    if (!b) return;
+    const h = hist[Number(b.dataset.i)];
+    if (!h) return;
+    if (insertValue(h.v)) {
+      closeHist();
+      render();
+      toast('帶入 ' + S.formatText(h.v, state.fmt));
+    }
+  });
+  histEls.sheet.addEventListener('click', (e) => {
+    if (e.target === histEls.sheet || e.target.closest('.hist-close')) closeHist();
+  });
+  histEls.clear.addEventListener('click', () => {
+    if (!clearArmed) {
+      histEls.clear.textContent = '再按一次確認清除';
+      histEls.clear.classList.add('armed');
+      clearArmed = setTimeout(() => {
+        clearArmed = 0;
+        histEls.clear.textContent = '清除紀錄';
+        histEls.clear.classList.remove('armed');
+      }, 2500);
+      return;
+    }
+    clearTimeout(clearArmed);
+    hist = [];
+    saveHist();
+    renderHist();
+    toast('已清除計算紀錄');
+  });
+
+  ansKey.addEventListener('pointerdown', (e) => {
+    ansLong = false;
+    clearTimeout(ansHold);
+    const x = e.clientX;
+    const y = e.clientY;
+    ansKey._start = { x, y };
+    ansHold = setTimeout(() => {
+      ansHold = null;
+      ansLong = true;
+      openHist();
+    }, LONG_PRESS_MS);
+  });
+  ansKey.addEventListener('pointermove', (e) => {
+    const s = ansKey._start;
+    if (ansHold && s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 12) {
+      clearTimeout(ansHold);
+      ansHold = null;
+    }
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) =>
+    ansKey.addEventListener(ev, () => {
+      clearTimeout(ansHold);
+      ansHold = null;
+    })
+  );
+  // Android 長按會跳出選單：擋掉（紀錄由上面的計時器打開）
+  ansKey.addEventListener('contextmenu', (e) => e.preventDefault());
 
   angleChip.addEventListener('click', () => {
     S.toggleAngle(state);
@@ -571,7 +792,7 @@
     '+': '+', '-': '-', '*': '*', '/': '/', '^': '^', '(': '(', ')': ')', '.': '.',
   };
   document.addEventListener('keydown', (e) => {
-    if (panel.hidden || !curEls.sheet.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (panel.hidden || !curEls.sheet.hidden || !histEls.sheet.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
     const id = /^[0-9]$/.test(e.key) ? e.key : KEYMAP[e.key];
     if (!id) return;
     e.preventDefault();
@@ -591,12 +812,15 @@
     if (e.detail === 'cal') {
       requestAnimationFrame(render);
       if (cur.on) refreshRates(false);
-    } else closeSheet();
+    } else {
+      closeSheet();
+      closeHist();
+    }
   });
   window.addEventListener('resize', () => requestAnimationFrame(fit));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   render();
   if (cur.on && !panel.hidden) refreshRates(false);
-  window.__cal = { get state() { return state; }, get cur() { return cur; }, get rates() { return rates; }, render };
+  window.__cal = { get state() { return state; }, get cur() { return cur; }, get rates() { return rates; }, get hist() { return hist; }, render, openHist };
 })();

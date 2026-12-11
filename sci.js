@@ -625,13 +625,14 @@
   }
 
   // 省略乘號的地方補一個「·」讓算式好讀：10k·1n、π·2、(…)·3
-  function exprText(tokens) {
+  // ansText：要把 Ans 換成實際數字時傳入（計算紀錄用）
+  function exprText(tokens, ansText) {
     let out = '';
     tokens.forEach((id, k) => {
       const t = info(id).t;
       const pt = k > 0 ? info(tokens[k - 1]).t : null;
       if ((pt === 'post' || pt === 'const' || pt === 'close') && (t === 'digit' || t === 'exp' || t === 'const')) out += '·';
-      out += info(id).d;
+      out += id === 'ans' && ansText != null ? ansText : info(id).d;
     });
     return out;
   }
