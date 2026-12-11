@@ -1,5 +1,5 @@
 /* sw.js — 離線快取（stale-while-revalidate：先用快取開，背景再抓新版） */
-const CACHE = 'calc-v4';
+const CACHE = 'calc-v5';
 const ASSETS = [
   './',
   './index.html',
