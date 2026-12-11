@@ -40,7 +40,7 @@
       { k: ')', l: ')', cls: 'k-paren' },
       { k: 'par', l: '‖', cls: 'k-paren' },
       { k: 'log2', l: 'log₂', k2: 'pow2', l2: '2ˣ' },
-      { k: 'neg', l: '±' },
+      { k: 'E', l: '×10ˣ', cls: 'k-lav k-exp' },
       { k: 'ans', l: 'Ans', cls: 'k-ans' },
     ],
   ];

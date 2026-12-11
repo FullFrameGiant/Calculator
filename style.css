@@ -613,3 +613,5 @@ button {
 .k-dot { font-size: clamp(26px, 4.2vh, 34px); font-weight: 800; }
 .k-exp { font-size: clamp(15px, 2.4vh, 19px); font-weight: 700; }
 .k-exp sup { font-size: 0.7em; }
+
+.panel-cal .k-neg { font-size: clamp(26px, 4vh, 32px); font-weight: 700; }
