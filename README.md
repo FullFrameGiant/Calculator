@@ -1,6 +1,6 @@
 # 工程計算機（PWA）
 
-工程用計算機（Cal.）＋ Hex / Dec / Bin 計算機（Digits）＋ 電阻 / 電容值計算（R,C），可以「加入主畫面」當 iPhone / Android app 用，離線也能開。
+工程用計算機（Cal.）＋ Hex / Dec / Bin 計算機（Digits）＋ 電阻 / 電容值計算（Res / Cap），可以「加入主畫面」當 iPhone / Android app 用，離線也能開。
 
 網址：https://fullframegiant.github.io/Calculator/
 
@@ -15,8 +15,8 @@
 | `fx.js` | 貨幣轉換：幣別清單、抓匯率、換算、格式 |
 | `engine.js` | Digits 計算核心（進制、二補數、Overflow、兩組運算） |
 | `app.js` | Digits 分頁的按鍵、點選、長按複製、存檔；分頁切換 |
-| `rc.js` | R,C 計算核心（色環、SMD 代碼、EIA-96、電容代碼／色碼、E 系列） |
-| `rcui.js` | R,C 分頁的選擇頁、三種輸入模式、跳轉、長按複製、存檔 |
+| `rc.js` | Res / Cap 計算核心（色環、SMD 代碼、EIA-96、電容代碼／色碼、E 系列） |
+| `rcui.js` | Res / Cap 分頁的選擇頁、三種輸入模式、跳轉、長按複製、存檔 |
 | `manifest.webmanifest`、`sw.js`、`icons/` | PWA：主畫面圖示、離線快取 |
 
 ## 在電腦上先試
@@ -116,7 +116,7 @@ iPhone 要從 **HTTPS 網址** 開，才能裝成 app。最簡單是 GitHub Page
 - **長按任一行**：複製那一行的數值（Bin 複製時不含空白）。
 - 狀態會自動保存，關掉再開還在。
 
-## 操作說明（R,C 頁）
+## 操作說明（Res / Cap 頁）
 
 先選 **電阻** 或 **電容**，左上角 **‹ 電阻 / ‹ 電容** 回到選擇頁（Android 返回鍵也可以）。選擇頁會顯示上次的值。
 
@@ -140,5 +140,5 @@ iPhone 要從 **HTTPS 網址** 開，才能裝成 app。最簡單是 GitHub Page
 - **數值→代碼**：輸入容值＋單位（p、n、μ、m、F），列出 3 碼代碼與其他寫法、色碼，以及屬於哪個 E 系列或最接近的標準值。
 
 - **長按結果卡上的數值**：複製（例如 `4.7kΩ`、`100nF`）。
-- 狀態會自動保存；打開 app 時 R,C 頁會先停在選擇頁。
+- 狀態會自動保存；打開 app 時 Res / Cap 頁會先停在選擇頁。
 - 色碼依 IEC 60062；電容耐壓字碼依 EIA。

@@ -1,4 +1,4 @@
-/* rcui.js — R,C 分頁（電阻 / 電容）介面 */
+/* rcui.js — Res / Cap 分頁（電阻 / 電容）介面 */
 (function () {
   'use strict';
 

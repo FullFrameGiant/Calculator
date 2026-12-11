@@ -103,6 +103,11 @@ button {
   font-weight: 800;
 }
 
+/* 「Res / Cap」字比較長：選中時字級跟著螢幕寬度縮一點，iPhone 也放得下 */
+.tab[data-tab="rc"].is-on {
+  font-size: clamp(14px, 4.1vw, 18px);
+}
+
 .tab:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--ink);
@@ -961,7 +966,7 @@ button {
 }
 
 /* =====================================================
-   R,C 分頁（電阻 / 電容）
+   Res / Cap 分頁（電阻 / 電容）
    ===================================================== */
 .panel-rc {
   --lav: #ebe4fb;
