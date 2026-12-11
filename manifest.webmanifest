@@ -1,7 +1,7 @@
 {
   "name": "工程計算機",
   "short_name": "計算機",
-  "description": "工程計算機（Cal.）、貨幣轉換、Hex / Dec / Bin",
+  "description": "工程計算機（Cal.）、貨幣轉換、Hex / Dec / Bin、電阻／電容值計算",
   "lang": "zh-TW",
   "start_url": "./",
   "scope": "./",

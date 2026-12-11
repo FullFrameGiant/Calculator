@@ -1,5 +1,5 @@
 /* sw.js — 離線快取（stale-while-revalidate：先用快取開，背景再抓新版） */
-const CACHE = 'calc-v5';
+const CACHE = 'calc-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,8 @@ const ASSETS = [
   './fx.js',
   './app.js',
   './cal.js',
+  './rc.js',
+  './rcui.js',
   './manifest.webmanifest',
   './icons/icon-180.png',
   './icons/icon-192.png',

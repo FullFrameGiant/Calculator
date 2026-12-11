@@ -133,12 +133,58 @@
       </section>
     </main>
 
-    <main class="panel panel-soon" data-panel="rc" hidden>
-      <div class="soon-card">
-        <div class="soon-emoji">🚧</div>
-        <h2>R,C</h2>
-        <p>之後再做～</p>
-      </div>
+    <main class="panel panel-rc" data-panel="rc" hidden>
+      <section class="rc-home">
+        <button class="rc-pick" data-go="res">
+          <span class="rc-pick-art" aria-hidden="true">
+            <svg viewBox="0 0 120 60">
+              <path d="M2 30h116" stroke="#b9c0ca" stroke-width="5" stroke-linecap="round"/>
+              <path d="M30 14h9c5 0 6 4 11 4h20c5 0 6-4 11-4h9a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10h-9c-5 0-6-4-11-4H50c-5 0-6 4-11 4h-9a10 10 0 0 1-10-10V24a10 10 0 0 1 10-10z" fill="#ecd7aa" stroke="#2b3a55" stroke-width="2.5"/>
+              <rect x="38" y="15" width="6" height="30" fill="#8b5a2b"/>
+              <rect x="50" y="18" width="6" height="24" fill="#1f2026"/>
+              <rect x="61" y="18" width="6" height="24" fill="#e53935"/>
+              <rect x="80" y="15" width="6" height="30" fill="#d4a72c"/>
+              <path d="M30 14h9c5 0 6 4 11 4h20c5 0 6-4 11-4h9a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10h-9c-5 0-6-4-11-4H50c-5 0-6 4-11 4h-9a10 10 0 0 1-10-10V24a10 10 0 0 1 10-10z" fill="none" stroke="#2b3a55" stroke-width="2.5"/>
+            </svg>
+          </span>
+          <span class="rc-pick-txt">
+            <b>電阻 <i>Resistor</i></b>
+            <small>色環 · SMD 代碼 · 數值→色碼</small>
+            <em class="rc-last" data-last="res"></em>
+          </span>
+          <span class="rc-pick-go" aria-hidden="true">›</span>
+        </button>
+        <button class="rc-pick" data-go="cap">
+          <span class="rc-pick-art cap" aria-hidden="true">
+            <svg viewBox="0 0 120 60">
+              <path d="M50 44 46 60M70 44l4 16" stroke="#b9c0ca" stroke-width="4" stroke-linecap="round"/>
+              <ellipse cx="60" cy="26" rx="27" ry="23" fill="#f0b23e" stroke="#2b3a55" stroke-width="2.5"/>
+              <ellipse cx="52" cy="17" rx="11" ry="6" fill="#fff" opacity=".35"/>
+              <text x="60" y="31" text-anchor="middle" font-size="15" font-weight="800" fill="#2b3a55" font-family="ui-rounded, system-ui, sans-serif">104</text>
+            </svg>
+          </span>
+          <span class="rc-pick-txt">
+            <b>電容 <i>Capacitor</i></b>
+            <small>代碼 · 色碼 · 數值→代碼</small>
+            <em class="rc-last" data-last="cap"></em>
+          </span>
+          <span class="rc-pick-go" aria-hidden="true">›</span>
+        </button>
+      </section>
+
+      <section class="rc-page" hidden>
+        <div class="rc-top">
+          <button class="rc-back" aria-label="返回選擇"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M7.5 2 2.5 8l5 6"/></svg><span class="rc-title">電阻</span></button>
+          <div class="rc-seg" role="tablist"></div>
+        </div>
+        <div class="rc-card">
+          <div class="rc-tags"></div>
+          <div class="rc-val" data-copy="val"><span class="txt"></span></div>
+          <div class="rc-sub"></div>
+          <button class="rc-hint" hidden></button>
+        </div>
+        <div class="rc-body"></div>
+      </section>
     </main>
 
     <main class="panel panel-soon" data-panel="enc" hidden>
@@ -171,5 +217,7 @@
   <script src="fx.js"></script>
   <script src="app.js"></script>
   <script src="cal.js"></script>
+  <script src="rc.js"></script>
+  <script src="rcui.js"></script>
 </body>
 </html>
