@@ -123,7 +123,7 @@
   }
 
   const target = () => (cur.on ? cur.calc : state);
-  const CUR_KEYS_OK = ['(', ')', 'ans'];
+  const CUR_KEYS_OK = ['(', ')', 'ans', 'si_k', 'si_M'];
   const fnKeys = $$('.cal-fn .key, .cal-si .key', panel);
 
   /* ---------- 存取 ---------- */
@@ -267,7 +267,7 @@
     panel.classList.toggle('cur-on', cur.on);
     curEls.toggle.classList.toggle('on', cur.on);
     curEls.toggle.textContent = cur.on ? 'currency ON' : 'currency OFF';
-    // 貨幣模式：2nd ～ SI 字首列都不能按，只留 ( ) Ans
+    // 貨幣模式：2nd ～ SI 字首列都不能按，只留 ( ) Ans 和 k M（千、百萬）
     fnKeys.forEach((b) => (b.disabled = cur.on && !CUR_KEYS_OK.includes(b.dataset.k)));
     if (cur.on) shift = false;
     curEls.rate.hidden = !cur.on;
